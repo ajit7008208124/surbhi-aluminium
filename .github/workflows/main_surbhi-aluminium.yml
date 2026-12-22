@@ -27,6 +27,7 @@ jobs:
       - name: Check and test application
         working-directory: upvc_complete
         run: |
+          bash -n startup.sh
           python manage.py check
           python manage.py test core gallery
           python manage.py collectstatic --noinput

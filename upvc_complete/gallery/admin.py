@@ -1,4 +1,5 @@
 from django.contrib import admin
+from django.conf import settings
 from django.utils.html import format_html
 
 from .forms import GalleryImageAdminForm
@@ -18,6 +19,21 @@ class GalleryImageAdmin(admin.ModelAdmin):
         ('Photo details', {'fields': ('title', 'category', 'description')}),
         ('Image and visibility', {'fields': ('image', 'preview', 'is_published', 'uploaded_at')}),
     )
+
+    def has_module_permission(self, request):
+        return settings.GALLERY_UPLOADS_ENABLED and super().has_module_permission(request)
+
+    def has_view_permission(self, request, obj=None):
+        return settings.GALLERY_UPLOADS_ENABLED and super().has_view_permission(request, obj)
+
+    def has_add_permission(self, request):
+        return settings.GALLERY_UPLOADS_ENABLED and super().has_add_permission(request)
+
+    def has_change_permission(self, request, obj=None):
+        return settings.GALLERY_UPLOADS_ENABLED and super().has_change_permission(request, obj)
+
+    def has_delete_permission(self, request, obj=None):
+        return settings.GALLERY_UPLOADS_ENABLED and super().has_delete_permission(request, obj)
 
     @admin.display(description='Photo')
     def thumbnail(self, obj):

@@ -1,4 +1,5 @@
 from django.core.paginator import Paginator
+from django.conf import settings
 from django.shortcuts import render
 from django.views.decorators.http import require_GET
 
@@ -23,7 +24,7 @@ def gallery_list(request):
     category = request.GET.get('category', '')
     if category not in GalleryImage.Category.values:
         category = ''
-    photos = GalleryImage.objects.filter(is_published=True)
+    photos = GalleryImage.objects.filter(is_published=True) if settings.GALLERY_UPLOADS_ENABLED else GalleryImage.objects.none()
     if category:
         photos = photos.filter(category=category)
     page = Paginator(photos, 12).get_page(request.GET.get('page'))

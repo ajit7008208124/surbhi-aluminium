@@ -1,5 +1,8 @@
 from io import BytesIO
+import os
 from pathlib import Path
+import subprocess
+import sys
 from tempfile import TemporaryDirectory
 
 from PIL import Image
@@ -154,3 +157,50 @@ class GalleryTests(TestCase):
         response = self.client.post(url, {'action': 'unpublish_photos', '_selected_action': [photo.pk]})
         self.assertEqual(response.status_code, 302)
         self.assertNotContains(self.client.get(reverse('gallery')), 'Draft window')
+
+    @override_settings(GALLERY_UPLOADS_ENABLED=False)
+    def test_disabled_gallery_preserves_records_and_blocks_admin_uploads(self):
+        photo = GalleryImage.objects.create(title='Existing photo', category='window', image=make_photo(), is_published=True)
+        self.client.force_login(self.superuser)
+        for url in (
+            self.add_url,
+            reverse('admin:gallery_galleryimage_changelist'),
+            reverse('admin:gallery_galleryimage_change', args=[photo.pk]),
+            reverse('admin:gallery_galleryimage_delete', args=[photo.pk]),
+        ):
+            self.assertEqual(self.client.get(url).status_code, 403)
+        response = self.client.post(self.add_url, {'title': 'New photo', 'category': 'window', 'image': make_photo()})
+        self.assertEqual(response.status_code, 403)
+        self.assertNotContains(self.client.get(reverse('admin:index')), reverse('admin:gallery_galleryimage_add'))
+        response = self.client.get(reverse('gallery'))
+        self.assertNotContains(response, 'Existing photo')
+        self.assertContains(response, 'Design examples')
+        self.assertEqual(GalleryImage.objects.count(), 1)
+        photo.refresh_from_db()
+        self.assertTrue(photo.is_published)
+
+    def test_azure_without_blob_disables_uploads_but_does_not_require_credentials(self):
+        env = os.environ.copy()
+        for key in ('AZURE_STORAGE_CONNECTION_STRING', 'AZURE_STORAGE_CONTAINER', 'DB_HOST', 'DJANGO_DEBUG'):
+            env.pop(key, None)
+        env.update({
+            'WEBSITE_SITE_NAME': 'example', 'WEBSITE_HOSTNAME': 'example.azurewebsites.net',
+            'DJANGO_SECRET_KEY': 'test-only-secret', 'DB_SQLITE_PATH': '/home/data/db.sqlite3',
+        })
+        result = subprocess.run(
+            [sys.executable, '-c', 'import settings; assert not settings.GALLERY_UPLOADS_ENABLED; '
+             'assert settings.STORAGES["default"]["BACKEND"] == "gallery.storage.DisabledGalleryStorage"; '
+             'import wsgi; assert callable(wsgi.application)'],
+            env=env, capture_output=True, text=True,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_disabled_storage_cannot_store_or_serve_files(self):
+        from django.core.exceptions import ImproperlyConfigured
+        from .storage import DisabledGalleryStorage
+
+        storage = DisabledGalleryStorage()
+        with self.assertRaises(ImproperlyConfigured):
+            storage.save('test.png', make_photo())
+        with self.assertRaises(ImproperlyConfigured):
+            storage.url('test.png')

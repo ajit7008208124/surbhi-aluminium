@@ -31,7 +31,7 @@ Visitors can switch between English and Hindi in the customer website and galler
 - Staff with the appropriate Django permissions can edit photos or publish/unpublish selected records. Customers can filter published photos by category on the gallery page.
 - The gallery also includes clearly labelled Pexels stock photos as design examples; these are not presented as the business's own projects. They are separate from uploaded records and require an internet connection.
 - Uploaded files are stored under the project's media directory. Unpublished photos are hidden from the gallery listing, but uploaded files are not private if someone knows their URL. Replacing or deleting a record does not automatically delete files; manage old media and backups separately.
-- Django serves local uploads only in development when DEBUG is enabled. Azure uses Blob storage and short-lived signed URLs. Anyone holding a signed URL can use it until it expires, so unpublished uploads should not contain confidential material. Back up uploaded media separately from the database.
+- Django serves local uploads only in development when DEBUG is enabled. On Azure, without Blob credentials, uploads and management of uploaded gallery photos are disabled, and only the design-example photos are shown. Existing records and files are not deleted. To enable uploads later, configure Blob storage and short-lived signed URLs. Anyone holding a signed URL can use it until it expires, so unpublished uploads should not contain confidential material. Back up uploaded media separately from the database.
 
 ## Still needed for production
 PDF quotations and invoices, GST tax configuration, payment tracking, stock ledger and materials/BOM, role-based permissions, customer-facing order tracking, reporting, broader automated tests, deployment/security hardening, backups and CSRF/rate-limit anti-spam. SQLite on App Service has significant reliability limitations; debug settings are for local development only. Bootstrap uses CDN. No sample sales data is fabricated.
@@ -46,7 +46,7 @@ To configure deployment credentials:
 4. Commit and push the workflow change, then check the GitHub Actions run. Rotate the publish profile and update the secret if credentials are exposed or reset.
 
 ### Azure resources and settings
-1. Use a **Linux** Python 3.12 App Service and enable HTTPS only. For the requested SQLite setup, run only one App Service instance, disable scale-out, and verify that `/home` is persistent and writable on your plan. Create a private Azure Blob Storage container for gallery images; the container must already exist.
+1. Use a **Linux** Python 3.12 App Service and enable HTTPS only. For the requested SQLite setup, run only one App Service instance, disable scale-out, and verify that `/home` is persistent and writable on your plan. Blob storage is optional; without it, uploaded gallery photos are unavailable and only design examples are shown.
 2. In App Service **Environment variables**, configure these application settings (store secret values securely, for example as Key Vault references; do not commit them):
 
 	| Setting | Value |
@@ -57,13 +57,13 @@ To configure deployment credentials:
 	| `DJANGO_ALLOWED_HOSTS` | Comma-separated hostname(s), without `https://`; if omitted, Azure's `WEBSITE_HOSTNAME` is used |
 	| `DJANGO_CSRF_TRUSTED_ORIGINS` | Comma-separated HTTPS origins, e.g. `https://surbhi-aluminium.azurewebsites.net`, plus any custom domain origins |
 	| `DB_SQLITE_PATH` | `/home/data/db.sqlite3` (startup creates `/home/data` if needed; `/home` must be writable and persistent) |
-	| `AZURE_STORAGE_CONNECTION_STRING` | HTTPS storage account connection string containing an account key (used to issue time-limited URLs) |
-	| `AZURE_STORAGE_CONTAINER` | Name of the existing private media container |
+	| `AZURE_STORAGE_CONNECTION_STRING` | Optional: HTTPS storage account connection string containing an account key for gallery uploads |
+	| `AZURE_STORAGE_CONTAINER` | Required if a connection string is configured: name of the existing private media container |
 
 	If `DB_SQLITE_PATH` is set on Azure, it takes precedence over PostgreSQL settings. It must be an absolute path under `/home`, outside `/home/site/wwwroot`. The startup script creates `/home/data` when the path is under that directory; for other paths or nested subdirectories, create the parent directory separately. Azure Blob URLs are signed for one hour; treat them as bearer links while valid. This setup uses account-key authentication, so protect and rotate the key. Uploaded images may be visible to anyone with a current signed URL, including draft-image URLs exposed to staff.
 3. Under App Service **Configuration → General settings**, set the startup command to `bash startup.sh`. The script starts Gunicorn automatically when App Service starts or restarts. Oryx builds the deployment artifact with the application directory as its root. Set all application settings **before** deploying because Oryx invokes Django during the build.
 4. Deploy via GitHub Actions. Using the App Service SSH console, run `python manage.py migrate --noinput` **once per release** before directing traffic to code that requires new schema, and run `python manage.py createsuperuser` for the first administrator. Migrations are deliberately not run in every worker/startup because concurrent instances can race. Check deployment and application logs if startup fails.
-5. Test the public site, staff login, admin styling and a gallery upload. Set up monitoring, regular backups and restore testing. Configure a separate media-serving domain if required by your security policy, and implement production rate limiting and other deployment hardening before going live. The app trusts App Service's `X-Forwarded-Proto` header in production; only expose it behind the trusted Azure proxy with HTTPS enforced.
+5. Test the public site, staff login, admin styling and the example gallery. Test a gallery upload only if Blob storage is configured. Set up monitoring, regular backups and restore testing. Configure a separate media-serving domain if required by your security policy, and implement production rate limiting and other deployment hardening before going live. The app trusts App Service's `X-Forwarded-Proto` header in production; only expose it behind the trusted Azure proxy with HTTPS enforced.
 
 **SQLite limitations:** `/home` is shared/network-backed storage on App Service and SQLite can experience locking, performance problems or corruption depending on filesystem locking and concurrency, even with one instance. A single instance reduces but does not eliminate these risks. Use this only for low-traffic evaluation, not critical customer or ERP data. Test locking and persistence on your actual plan, monitor errors, and maintain verified, consistent backups outside App Service. A managed database is recommended for production.
 

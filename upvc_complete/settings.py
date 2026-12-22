@@ -113,6 +113,7 @@ STORAGES = {
     'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
     'staticfiles': {'BACKEND': 'whitenoise.storage.CompressedStaticFilesStorage'},
 }
+GALLERY_UPLOADS_ENABLED = True
 if os.getenv('AZURE_STORAGE_CONNECTION_STRING'):
     container = os.getenv('AZURE_STORAGE_CONTAINER', '')
     if not container:
@@ -126,7 +127,9 @@ if os.getenv('AZURE_STORAGE_CONNECTION_STRING'):
         },
     }
 elif IS_AZURE:
-    raise ImproperlyConfigured('Configure Azure Blob storage for persistent media on App Service.')
+    # Do not silently store uploads on the temporary application filesystem.
+    GALLERY_UPLOADS_ENABLED = False
+    STORAGES['default'] = {'BACKEND': 'gallery.storage.DisabledGalleryStorage'}
 
 if IS_AZURE and not DEBUG:
     SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')

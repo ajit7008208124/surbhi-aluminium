@@ -1,9 +1,48 @@
+import os
+from io import StringIO
+from unittest.mock import patch
+
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Permission
+from django.core.management import call_command
+from django.core.management.base import CommandError
 from django.test import Client, TestCase
 from django.urls import reverse
 
 from .models import Inquiry, Product
+
+
+class BootstrapAdminTests(TestCase):
+    def test_creates_admin_with_supplied_password_and_never_resets_it(self):
+        User = get_user_model()
+        with patch.dict(os.environ, {'BOOTSTRAP_ADMIN_USERNAME': 'admin', 'BOOTSTRAP_ADMIN_PASSWORD': 'T3st-Unrelated-Secure-Example!'}, clear=False):
+            call_command('bootstrap_admin', stdout=StringIO())
+        user = User.objects.get(username='admin')
+        self.assertTrue(user.is_superuser and user.is_staff)
+        self.assertTrue(user.check_password('T3st-Unrelated-Secure-Example!'))
+        old_password = user.password
+        with patch.dict(os.environ, {'BOOTSTRAP_ADMIN_USERNAME': 'admin', 'BOOTSTRAP_ADMIN_PASSWORD': 'Another-Secure-Example-2026!'}, clear=False):
+            call_command('bootstrap_admin', stdout=StringIO())
+        user.refresh_from_db()
+        self.assertEqual(user.password, old_password)
+        self.assertEqual(User.objects.count(), 1)
+
+    def test_weak_or_missing_password_is_rejected(self):
+        for password in ('', 'admin', '123456789012'):
+            with self.subTest(password=password), patch.dict(os.environ, {'BOOTSTRAP_ADMIN_USERNAME': 'admin', 'BOOTSTRAP_ADMIN_PASSWORD': password}, clear=False):
+                with self.assertRaises(CommandError):
+                    call_command('bootstrap_admin', stdout=StringIO())
+        self.assertFalse(get_user_model().objects.exists())
+
+    def test_existing_non_superuser_is_not_promoted(self):
+        User = get_user_model()
+        existing = User.objects.create_user(username='admin', password='existing-password')
+        with patch.dict(os.environ, {'BOOTSTRAP_ADMIN_USERNAME': 'admin', 'BOOTSTRAP_ADMIN_PASSWORD': 'T3st-Unrelated-Secure-Example!'}, clear=False):
+            with self.assertRaises(CommandError):
+                call_command('bootstrap_admin', stdout=StringIO())
+        existing.refresh_from_db()
+        self.assertFalse(existing.is_superuser)
+        self.assertTrue(existing.check_password('existing-password'))
 
 
 class InquiryFlowTests(TestCase):

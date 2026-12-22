@@ -14,6 +14,11 @@ if [ "${RUN_DB_MIGRATIONS:-0}" = "1" ]; then
   python manage.py migrate --noinput
 fi
 
+if [ "${BOOTSTRAP_ADMIN:-0}" = "1" ]; then
+  echo "Running requested initial administrator setup."
+  python manage.py bootstrap_admin
+fi
+
 exec gunicorn \
   --bind 0.0.0.0:8000 \
   --timeout 600 \

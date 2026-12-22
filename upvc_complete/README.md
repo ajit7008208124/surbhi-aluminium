@@ -37,7 +37,13 @@ Visitors can switch between English and Hindi in the customer website and galler
 PDF quotations and invoices, GST tax configuration, payment tracking, stock ledger and materials/BOM, role-based permissions, customer-facing order tracking, reporting, broader automated tests, deployment/security hardening, backups and CSRF/rate-limit anti-spam. SQLite and debug settings are for local development only. Bootstrap uses CDN. No sample sales data is fabricated.
 
 ## Azure deployment workflow
-The workflow builds and tests the `upvc_complete` directory using Python 3.12, then deploys it to the `surbhi-aluminium` Production slot on pushes to `main` or when manually triggered. It uses Azure OIDC; configure the three GitHub secrets named in the workflow and a federated identity with access to the app.
+The workflow builds and tests the `upvc_complete` directory using Python 3.12, then deploys it to the `surbhi-aluminium` Production slot on pushes to `main` or when manually triggered. It authenticates to App Service with a publish profile rather than an Azure login action.
+
+To configure deployment credentials:
+1. In the Azure portal, open the **surbhi-aluminium** App Service. Enable SCM basic publishing authentication if permitted by your organization's security policy. Publish profiles use long-lived credentials; OIDC is the more secure alternative.
+2. Set the App Service setting `WEBSITE_WEBDEPLOY_USE_SCM` to `true` **before** downloading the publish profile for this Linux app. On the app's Overview page, choose **Download publish profile** for the Production slot.
+3. In the GitHub repository, open **Settings → Secrets and variables → Actions → New repository secret**. Name it `AZURE_WEBAPP_PUBLISH_PROFILE` and paste the complete downloaded profile into the value field. Do not commit the profile or share it in chat.
+4. Commit and push the workflow change, then check the GitHub Actions run. Rotate the publish profile and update the secret if credentials are exposed or reset.
 
 ### Azure resources and settings
 1. Use a **Linux** Python 3.12 App Service and enable HTTPS only. Create an Azure Database for PostgreSQL and a private Azure Blob Storage container. Configure networking/firewall access from the App Service, database backups and storage backups. The container must already exist.

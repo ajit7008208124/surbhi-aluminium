@@ -1,0 +1,23 @@
+{% extends "admin/base.html" %}
+{% load i18n static %}
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | {{ site_title }}{% endblock %}
+{% block responsive %}{{ block.super }}<link rel="stylesheet" href="{% static 'core/admin.css' %}">{% endblock %}
+{% block branding %}
+<div id="site-name"><a href="{% url 'admin:index' %}"><span class="brand-symbol" aria-hidden="true">S</span><span>Surbhi Aluminium <small>BUSINESS ADMIN</small></span></a></div>
+{% if user.is_anonymous %}{% include "admin/color_theme_toggle.html" %}{% endif %}
+{% endblock %}
+{% block usertools %}
+{% if has_permission %}
+<div id="user-tools">
+	<span class="admin-welcome">{% translate 'Welcome,' %} <strong>{% firstof user.get_short_name user.get_username %}</strong></span>
+	<nav class="admin-user-nav" aria-label="Account navigation">
+		<a href="{% url 'dashboard' %}">ERP dashboard</a>
+		{% include 'includes/enquiry_notifications.html' %}
+		{% if site_url %}<a href="{{ site_url }}">{% translate 'View site' %}</a>{% endif %}
+		{% if user.has_usable_password %}<a href="{% url 'admin:password_change' %}">{% translate 'Change password' %}</a>{% endif %}
+		<form id="logout-form" method="post" action="{% url 'admin:logout' %}">{% csrf_token %}<button type="submit">{% translate 'Log out' %}</button></form>
+		{% include 'admin/color_theme_toggle.html' %}
+	</nav>
+</div>
+{% endif %}
+{% endblock %}

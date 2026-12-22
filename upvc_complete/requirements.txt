@@ -1,0 +1,6 @@
+Django>=5.2,<6.0
+Pillow>=11.3,<13
+gunicorn>=23,<26; sys_platform != 'win32'
+whitenoise>=6.9,<7
+psycopg[binary]>=3.2,<4
+django-storages[azure]>=1.14.6,<2

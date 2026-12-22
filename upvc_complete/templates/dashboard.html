@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block content %}
+<main class="container py-5">
+  <div class="d-flex justify-content-between flex-wrap gap-2 align-items-center mb-4">
+    <div><span class="gold fw-bold">OPERATIONS OVERVIEW</span><h1 class="fw-bold">Business Dashboard</h1></div>
+    <a href="{% url 'admin:index' %}" class="btn btn-gold">Open Django Admin →</a>
+  </div>
+  <div class="row g-3">
+    <div class="col-6 col-lg-3"><div class="card p-4"><span class="text-secondary">Products</span><div class="metric">{{ products }}</div></div></div>
+    <div class="col-6 col-lg-3"><div class="card p-4"><span class="text-secondary">Customers</span><div class="metric">{{ customers }}</div></div></div>
+    <div class="col-6 col-lg-3"><div class="card p-4"><span class="text-secondary">Quotations</span><div class="metric">{{ quotes }}</div></div></div>
+    <div class="col-6 col-lg-3"><div class="card p-4"><span class="text-secondary">Orders</span><div class="metric">{{ orders }}</div></div></div>
+  </div>
+  <div class="alert alert-info mt-4" id="new-enquiries-notice" role="status" hidden>New enquiries have arrived. <a href="{% url 'dashboard' %}#inquiries">Refresh the inbox</a> to see them.</div>
+  <section class="card p-4 mt-4" id="inquiries" data-initial-unread="{{ unread_inquiries }}" aria-labelledby="inquiries-heading">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3"><div><h2 class="h4 fw-bold mb-1" id="inquiries-heading">Enquiry inbox</h2><p class="text-secondary small mb-0">{{ unread_inquiries }} unread · Read status is shared with the team.</p></div><a href="{% url 'inquiry_list' %}">View all enquiries →</a></div>
+    {% for inquiry in inquiries %}
+    <article class="border rounded p-3 mb-3">
+      <div class="d-flex flex-wrap justify-content-between gap-2"><div><strong>{{ inquiry.name }}</strong> {% if not inquiry.is_read %}<span class="badge text-bg-warning">New</span>{% endif %}<div class="small text-secondary">{{ inquiry.created_at|date:'d M Y, H:i' }} · {{ inquiry.product|default:'General enquiry' }}</div></div><a href="tel:{{ inquiry.phone }}">{{ inquiry.phone }}</a></div>
+      {% if inquiry.message %}<p class="mt-3 mb-2" style="white-space:pre-wrap">{{ inquiry.message }}</p>{% endif %}
+      {% if not inquiry.is_read %}<form method="post" action="{% url 'mark_inquiry_read' inquiry.pk %}" class="mt-3">{% csrf_token %}<button type="submit" class="btn btn-sm btn-outline-secondary">Mark as read</button></form>{% endif %}
+    </article>
+    {% empty %}<p class="text-secondary mb-0">No enquiries yet. Customer enquiries will appear here.</p>{% endfor %}
+  </section>
+  <section class="card p-4 mt-4" aria-labelledby="quotes-heading"><h2 class="h4 fw-bold" id="quotes-heading">Recent quotations</h2><div class="table-responsive"><table class="table"><thead><tr><th>Customer</th><th>Amount</th><th>Status</th></tr></thead><tbody>{% for x in recent_quotes %}<tr><td>{{ x.customer }}</td><td>₹{{ x.total }}</td><td>{{ x.get_status_display }}</td></tr>{% empty %}<tr><td colspan="3">No quotations yet.</td></tr>{% endfor %}</tbody></table></div></section>
+</main>
+{% endblock %}

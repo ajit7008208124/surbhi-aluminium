@@ -1,0 +1,30 @@
+<a href="{% url 'inquiry_list' %}" style="color:#fff" aria-label="View enquiry notifications">Enquiries <strong data-unread-count aria-live="polite">…</strong></a>
+<script>
+  (() => {
+    const counter = document.currentScript.previousElementSibling.querySelector('[data-unread-count]');
+    const refreshNotice = () => document.getElementById('new-enquiries-notice');
+    let lastCount = null;
+    async function updateEnquiries() {
+      try {
+        const response = await fetch('{% url "inquiry_notifications" %}', {credentials: 'same-origin', cache: 'no-store', redirect: 'error'});
+        if (!response.ok) return;
+        const data = await response.json();
+        if (typeof data.unread_count !== 'number') return;
+        counter.textContent = `(${data.unread_count} new)`;
+        const notice = refreshNotice();
+        if (notice && lastCount !== null && data.unread_count > lastCount) notice.hidden = false;
+        lastCount = data.unread_count;
+      } catch (_) {
+        // Keep the last known count when offline or the session has expired.
+      }
+    }
+    function start() {
+      const inbox = document.getElementById('inquiries');
+      if (inbox && inbox.dataset.initialUnread !== undefined) lastCount = Number(inbox.dataset.initialUnread);
+      updateEnquiries();
+      window.setInterval(updateEnquiries, 15000);
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, {once: true});
+    else start();
+  })();
+</script>

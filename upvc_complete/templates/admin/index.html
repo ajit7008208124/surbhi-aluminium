@@ -1,0 +1,26 @@
+{% extends "admin/base_site.html" %}
+{% load i18n log static %}
+{% block extrastyle %}{{ block.super }}<link rel="stylesheet" href="{% static 'admin/css/dashboard.css' %}">{% endblock %}
+{% block coltype %}colMS{% endblock %}
+{% block bodyclass %}{{ block.super }} dashboard surbhi-dashboard{% endblock %}
+{% block nav-breadcrumbs %}{% endblock %}
+{% block nav-sidebar %}{% endblock %}
+{% block content_title %}{% endblock %}
+{% block content %}
+<div id="content-main">
+  <div class="admin-hero"><div><span class="admin-eyebrow">SURBHI ALUMINIUM · ADMINISTRATION</span><h1>Everything in its place.</h1><p>Manage your business records, enquiries and team access from one place.</p></div><a class="hero-link" href="{% url 'dashboard' %}">Go to ERP dashboard <span aria-hidden="true">↗</span></a></div>
+  <div class="section-heading"><div><span class="section-kicker">YOUR WORKSPACE</span><h2>Manage your business</h2><p>Select a section to view records or add new ones.</p></div></div>
+  {% for app in app_list|dictsortreversed:'app_label' %}
+    <section class="admin-app" aria-labelledby="app-{{ app.app_label }}"><div class="app-heading"><h3 id="app-{{ app.app_label }}">{% if app.app_label == 'core' %}Business records{% else %}{{ app.name }}{% endif %}</h3><span>{{ app.models|length }} section{{ app.models|length|pluralize }}</span></div>
+      <div class="admin-grid">
+      {% for model in app.models %}
+        <article class="admin-card"><div class="card-icon" aria-hidden="true">{% if model.object_name == 'GalleryImage' %}▧{% elif model.object_name == 'Product' %}▦{% elif model.object_name == 'Customer' %}◎{% elif model.object_name == 'Inquiry' %}✉{% elif model.object_name == 'Quote' %}▤{% elif model.object_name == 'Order' %}▣{% elif model.object_name == 'User' %}◉{% else %}◇{% endif %}</div><div class="card-body"><h4>{{ model.name }}</h4><p>{% if model.object_name == 'GalleryImage' %}Upload, publish and manage customer gallery photos.{% elif model.object_name == 'Product' %}Manage your catalogue, pricing and stock.{% elif model.object_name == 'Customer' %}Find and update customer details.{% elif model.object_name == 'Inquiry' %}Review requests from your website.{% elif model.object_name == 'Quote' %}Manage quotations and their status.{% elif model.object_name == 'Order' %}Track orders and delivery dates.{% elif model.object_name == 'User' %}Manage staff accounts and access.{% elif model.object_name == 'Group' %}Organise permissions for your team.{% else %}View and manage records.{% endif %}</p><div class="card-actions">{% if model.admin_url %}<a href="{{ model.admin_url }}">{% if model.view_only %}View{% else %}Manage{% endif %} <span aria-hidden="true">→</span></a>{% endif %}{% if model.add_url %}<a class="card-add" href="{{ model.add_url }}">+ Add</a>{% endif %}</div></div></article>
+      {% endfor %}
+      </div>
+    </section>
+  {% empty %}<p>You don't have permission to view or add any records.</p>{% endfor %}
+</div>
+{% endblock %}
+{% block sidebar %}
+<aside id="content-related"><div class="module" id="recent-actions-module"><h2>Recent activity</h2><p class="activity-intro">Your latest changes in the admin panel.</p>{% get_admin_log 10 as admin_log for_user user %}{% if not admin_log %}<p>No recent activity yet.</p>{% else %}<ul class="actionlist">{% for entry in admin_log %}<li class="{% if entry.is_addition %}addlink{% elif entry.is_change %}changelink{% elif entry.is_deletion %}deletelink{% endif %}"><span class="visually-hidden">{% if entry.is_addition %}Added:{% elif entry.is_change %}Changed:{% elif entry.is_deletion %}Deleted:{% endif %}</span>{% if entry.is_deletion or not entry.get_admin_url %}{{ entry.object_repr }}{% else %}<a href="{{ entry.get_admin_url }}">{{ entry.object_repr }}</a>{% endif %}<br><span class="mini quiet">{% if entry.content_type %}{{ entry.content_type.name|capfirst }}{% else %}Unknown content{% endif %}</span></li>{% endfor %}</ul>{% endif %}</div></aside>
+{% endblock %}

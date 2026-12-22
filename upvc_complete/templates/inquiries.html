@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block title %}Enquiries | Surbhi Aluminium ERP{% endblock %}
+{% block extra_head %}
+<style>
+  .inbox-page{max-width:1100px}.inbox-heading{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap}.inbox-heading h1{font-size:clamp(2rem,4vw,2.8rem);letter-spacing:-.04em}.inbox-summary{display:flex;gap:12px;flex-wrap:wrap}.inbox-stat{background:white;border:1px solid #e4e9ec;border-radius:12px;padding:12px 18px;font-size:.85rem}.inbox-stat strong{font-size:1.2rem;margin-right:6px}.inbox-filters{display:flex;gap:12px;flex-wrap:wrap;align-items:end}.inbox-filters .search-field{flex:1 1 270px}.inbox-filters .status-field{flex:0 1 170px}.inbox-filters label{display:block;font-weight:600;font-size:.8rem;margin-bottom:6px}.inbox-entry{border:1px solid #e2e8ec;border-radius:14px;padding:22px;margin-top:14px;background:#fff}.inbox-entry.unread{border-left:4px solid #e3a857}.inbox-entry-head{display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}.inbox-entry h2{font-size:1.1rem;font-weight:700;margin:0 0 7px}.inbox-entry-meta{font-size:.84rem;color:#6b7780}.inbox-message{white-space:pre-wrap;overflow-wrap:anywhere;background:#f6f8f9;border-radius:10px;padding:14px;margin:16px 0 0}.inbox-actions{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:16px}.inbox-empty{text-align:center;padding:40px 10px;color:#6b7780}.inbox-pagination{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:24px}.inbox-page a:focus-visible,.inbox-page button:focus-visible,.inbox-page input:focus-visible,.inbox-page select:focus-visible{outline:3px solid #e3a857;outline-offset:3px}
+</style>
+{% endblock %}
+{% block content %}
+<main class="container inbox-page py-5" id="inquiries" data-initial-unread="{{ unread_inquiries }}">
+  <div class="inbox-heading mb-4">
+    <div><a href="{% url 'dashboard' %}" class="small text-decoration-none">← Back to dashboard</a><p class="gold fw-bold small mt-3 mb-1">CUSTOMER COMMUNICATION</p><h1 class="fw-bold mb-2">Enquiry inbox</h1><p class="text-secondary mb-0">View customer requests and follow up with your team.</p></div>
+    <div class="inbox-summary"><div class="inbox-stat"><strong>{{ total_inquiries }}</strong> Total enquiries</div><div class="inbox-stat"><strong>{{ unread_inquiries }}</strong> New</div></div>
+  </div>
+  <div class="alert alert-info" id="new-enquiries-notice" role="status" hidden>New enquiries have arrived. <a href="{{ request.get_full_path }}">Refresh this page</a> to see them.</div>
+  <section class="card p-4" aria-label="Search and filter enquiries">
+    <form method="get" class="inbox-filters">
+      <div class="search-field"><label for="enquiry-search">Search enquiries</label><input class="form-control" id="enquiry-search" type="search" name="q" value="{{ query }}" maxlength="100" placeholder="Name, phone, product or message"></div>
+      <div class="status-field"><label for="enquiry-status">Status</label><select class="form-select" id="enquiry-status" name="status"><option value="all" {% if status == 'all' %}selected{% endif %}>All enquiries</option><option value="unread" {% if status == 'unread' %}selected{% endif %}>New</option><option value="read" {% if status == 'read' %}selected{% endif %}>Read</option></select></div>
+      <button class="btn btn-gold" type="submit">Search</button><a class="btn btn-outline-secondary" href="{% url 'inquiry_list' %}">Clear</a>
+    </form>
+  </section>
+  <section aria-labelledby="enquiry-results-title" class="mt-4">
+    <div class="d-flex justify-content-between align-items-center gap-2 flex-wrap"><h2 id="enquiry-results-title" class="h5 fw-bold mb-0">Customer enquiries</h2><span class="small text-secondary">{{ page_obj.paginator.count }} result{{ page_obj.paginator.count|pluralize }} · Read status is shared with staff</span></div>
+    {% for inquiry in page_obj %}
+    <article class="inbox-entry {% if not inquiry.is_read %}unread{% endif %}">
+      <div class="inbox-entry-head"><div><h2>{{ inquiry.name }} {% if not inquiry.is_read %}<span class="badge text-bg-warning">New</span>{% else %}<span class="badge text-bg-light">Read</span>{% endif %}</h2><div class="inbox-entry-meta">{{ inquiry.created_at|date:'d M Y, H:i' }} · {{ inquiry.product|default:'General enquiry' }}</div></div><div><span class="inbox-entry-meta">Phone</span><br><a href="tel:{{ inquiry.phone }}">{{ inquiry.phone }}</a></div></div>
+      {% if inquiry.message %}<p class="inbox-message">{{ inquiry.message }}</p>{% else %}<p class="inbox-message text-secondary">No message provided.</p>{% endif %}
+      <div class="inbox-actions">{% if not inquiry.is_read %}<form method="post" action="{% url 'mark_inquiry_read' inquiry.pk %}">{% csrf_token %}<input type="hidden" name="source" value="inbox"><input type="hidden" name="status" value="{{ status }}"><input type="hidden" name="q" value="{{ query }}"><input type="hidden" name="page" value="{{ page_obj.number }}"><button type="submit" class="btn btn-sm btn-outline-secondary">Mark as read</button></form>{% else %}<span class="small text-secondary">Seen by the team</span>{% endif %}<a class="small" href="tel:{{ inquiry.phone }}">Call customer</a></div>
+    </article>
+    {% empty %}<div class="card inbox-empty mt-3"><h3 class="h5">No enquiries found</h3><p class="mb-0">New customer enquiries will appear here. Try clearing your search or filters.</p></div>{% endfor %}
+    {% if page_obj.paginator.num_pages > 1 %}<nav class="inbox-pagination" aria-label="Enquiry pages"><div>{% if page_obj.has_previous %}<a class="btn btn-outline-secondary btn-sm" href="?status={{ status|urlencode }}&amp;q={{ query|urlencode }}&amp;page={{ page_obj.previous_page_number }}">← Previous</a>{% endif %}</div><span class="small text-secondary">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span><div>{% if page_obj.has_next %}<a class="btn btn-outline-secondary btn-sm" href="?status={{ status|urlencode }}&amp;q={{ query|urlencode }}&amp;page={{ page_obj.next_page_number }}">Next →</a>{% endif %}</div></nav>{% endif %}
+  </section>
+</main>
+{% endblock %}

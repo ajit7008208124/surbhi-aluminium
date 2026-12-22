@@ -1,0 +1,33 @@
+# Python caches and build artifacts
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+build/
+dist/
+
+# Local virtual environments and credentials
+env/
+venv/
+.venv/
+antenv/
+.env
+.env.*
+!.env.example
+
+# Local data and generated Django assets
+*.sqlite3
+*.sqlite3-journal
+*.sqlite3-wal
+*.sqlite3-shm
+upvc_complete/media/
+upvc_complete/staticfiles/
+
+# Editor and OS files
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store

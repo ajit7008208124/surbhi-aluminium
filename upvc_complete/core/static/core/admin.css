@@ -1,0 +1,124 @@
+html[data-theme="light"],
+:root {
+  --primary: #285348;
+  --secondary: #1d4337;
+  --header-bg: #17392f;
+  --header-color: #eef5e9;
+  --header-link-color: #eef5e9;
+  --accent: #d9e8a4;
+  --button-bg: #285348;
+  --button-hover-bg: #356853;
+  --default-button-bg: #1d4337;
+  --default-button-hover-bg: #356853;
+  --breadcrumbs-bg: #244b3e;
+  --link-fg: #31644e;
+  --link-hover-color: #1b4232;
+  --surbhi-card: #fff;
+  --surbhi-icon: #e7f0dd;
+  --surbhi-icon-text: #2d6549;
+}
+
+html[data-theme="dark"] {
+  --link-fg: #a9daba;
+  --link-hover-color: #d0efd7;
+  --surbhi-card: #1e2823;
+  --surbhi-icon: #304b3d;
+  --surbhi-icon-text: #d9e8a4;
+}
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]):not([data-theme="dark"]) {
+    --link-fg: #a9daba;
+    --link-hover-color: #d0efd7;
+    --surbhi-card: #1e2823;
+    --surbhi-icon: #304b3d;
+    --surbhi-icon-text: #d9e8a4;
+  }
+}
+
+body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; line-height: 1.5; }
+#header { box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 16px 32px; box-shadow: 0 3px 15px #102f241a; }
+#branding { min-width: 0; }
+#site-name { font-size: 18px; line-height: 1.2; font-weight: 750; }
+#site-name a { display: flex; align-items: center; gap: 11px; color: #fff; text-decoration: none; }
+#site-name small { display: block; color: #cadcb8; font-size: 9px; letter-spacing: .16em; margin-top: 3px; }
+.brand-symbol { display: grid; place-items: center; flex: none; width: 39px; height: 39px; border-radius: 10px; background: #d9e8a4; color: #17392f; font-size: 22px; font-weight: 800; }
+#user-tools { display: flex; align-items: center; justify-content: flex-end; gap: 16px; padding: 0; font-size: 12px; color: #e3eee4; text-transform: none; }
+.admin-user-nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 7px; }
+.admin-user-nav a, .admin-user-nav #logout-form button { display: inline-block; padding: 7px 9px; border: 0; border-radius: 7px; color: #fff; text-decoration: none; font: inherit; background: transparent; }
+.admin-user-nav a:hover, .admin-user-nav #logout-form button:hover { background: #ffffff1a; color: #fff; text-decoration: none; }
+.admin-user-nav #logout-form { display: inline; margin: 0; }
+.admin-user-nav .theme-toggle { margin: 0 0 0 2px; }
+#content { box-sizing: border-box; padding: 32px 38px; }
+#content h1 { font-weight: 750; letter-spacing: -.03em; }
+.breadcrumbs { padding: 13px 38px; }
+.module h2, .module caption, .inline-group h2 { padding: 12px 16px; }
+.module, .inline-group, .submit-row, #changelist-filter { border-radius: 10px; }
+.object-tools a:link, .object-tools a:visited { border-radius: 8px; padding: 9px 14px; }
+.button, input[type="submit"], input[type="button"], .submit-row input, a.button { border-radius: 8px; }
+.results { max-width: 100%; overflow-x: auto; }
+#changelist .actions { min-height: 40px; box-sizing: border-box; }
+
+/* Django's dashboard defaults to 600px and floating columns; use a fluid grid. */
+.surbhi-dashboard #content {
+  width: 100%; max-width: 1600px; margin: 0 auto;
+  display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 30px;
+}
+.surbhi-dashboard #content-main, .surbhi-dashboard #content-related {
+  float: none; width: auto; min-width: 0; margin: 0; position: static;
+}
+.surbhi-dashboard #content > br.clear { display: none; }
+.admin-hero { display: flex; align-items: end; justify-content: space-between; gap: 24px; padding: 32px; border-radius: 18px; background: linear-gradient(115deg, #17392f, #325d4a); color: #fff; }
+.admin-hero .admin-eyebrow { font-size: 10px; letter-spacing: .16em; color: #d9e8a4; font-weight: 750; }
+.admin-hero h1 { color: #fff; font-size: clamp(26px, 3vw, 36px); margin: 10px 0; }
+.admin-hero p { color: #d5e4d7; margin: 0; font-size: 13px; }
+.hero-link:link, .hero-link:visited { flex: none; padding: 12px 16px; border-radius: 9px; background: #d9e8a4; color: #17392f; font-weight: 700; font-size: 12px; text-decoration: none; }
+.hero-link:hover { background: #eef4d8; }
+.section-heading { margin: 34px 0 24px; }
+.section-kicker { font-size: 10px; font-weight: 750; letter-spacing: .15em; color: var(--body-quiet-color); }
+.section-heading h2 { font-size: 23px; margin: 5px 0; color: var(--body-fg); font-weight: 750; }
+.section-heading p, .app-heading span { font-size: 12px; color: var(--body-quiet-color); margin: 0; }
+.admin-app { margin-bottom: 28px; }
+.app-heading { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
+.app-heading h3 { color: var(--body-fg); font-size: 15px; margin: 0; font-weight: 700; }
+.admin-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 14px; }
+.admin-card { display: flex; gap: 15px; min-width: 0; padding: 20px; border: 1px solid var(--border-color); border-radius: 14px; background: var(--surbhi-card); box-shadow: 0 5px 22px #1a3c2b09; }
+.card-icon { flex: none; width: 42px; height: 42px; display: grid; place-items: center; background: var(--surbhi-icon); color: var(--surbhi-icon-text); border-radius: 10px; font-size: 21px; font-weight: 700; }
+.card-body { min-width: 0; flex: 1; }
+.card-body h4 { margin: 0 0 5px; font-size: 15px; color: var(--body-fg); }
+.card-body p { margin: 0; min-height: 36px; font-size: 12px; line-height: 1.5; color: var(--body-quiet-color); }
+.card-actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 17px; }
+.card-actions a { font-size: 12px; font-weight: 700; text-decoration: none; }
+.card-actions .card-add { border: 1px solid var(--border-color); border-radius: 7px; padding: 5px 10px; }
+.surbhi-dashboard #content-related { background: transparent; }
+.surbhi-dashboard #recent-actions-module { border: 1px solid var(--border-color); border-radius: 14px; background: var(--surbhi-card); overflow: hidden; }
+.surbhi-dashboard #recent-actions-module h2 { background: transparent; color: var(--body-fg); padding: 20px 20px 0; font-size: 16px; font-weight: 700; }
+.surbhi-dashboard #recent-actions-module > p { margin: 12px 20px; color: var(--body-quiet-color); font-size: 12px; }
+.surbhi-dashboard .actionlist { padding: 0 20px 15px; }
+.surbhi-dashboard .actionlist li { padding-top: 10px; padding-bottom: 10px; border-bottom: 1px solid var(--hairline-color); }
+.surbhi-dashboard .actionlist li:last-child { border: 0; }
+
+.login #content { padding: 24px; }
+.login #container { border: 0; border-radius: 16px; box-shadow: 0 20px 70px #10283e20; overflow: hidden; }
+.login #header { justify-content: center; }
+.login .form-row input { box-sizing: border-box; border-radius: 8px; padding: 10px; }
+.login .submit-row input { padding: 12px; }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid #d5a74e; outline-offset: 3px; }
+
+@media (max-width: 1100px) {
+  #header { flex-wrap: wrap; }
+  #user-tools { flex-wrap: wrap; justify-content: flex-start; }
+  .admin-user-nav { justify-content: flex-start; }
+  .surbhi-dashboard #content { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 767px) {
+  #header { padding: 16px; }
+  #user-tools { width: 100%; gap: 8px; }
+  .admin-user-nav { gap: 2px; }
+  .admin-user-nav a, .admin-user-nav #logout-form button { padding: 8px; }
+  #content { padding: 24px 16px; }
+  .breadcrumbs { padding: 12px 16px; }
+  .admin-hero { padding: 24px; align-items: start; flex-direction: column; }
+  .admin-card { padding: 18px; }
+  .card-body p { min-height: 0; }
+}
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }

@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}Staff sign in | Surbhi Aluminium ERP{% endblock %}
+{% block extra_head %}
+<style>
+  .login-page{min-height:calc(100vh - 230px);display:grid;place-items:center;padding:64px 20px}.login-card{width:min(100%,460px);background:#fff;border-radius:20px;box-shadow:0 20px 70px #10283e14;overflow:hidden}.login-top{background:#10283e;color:#fff;padding:32px}.login-top .eyebrow{color:#e3a857;font-size:.7rem;letter-spacing:.14em;font-weight:700;text-transform:uppercase}.login-top h1{font-size:1.9rem;font-weight:750;margin:12px 0 8px}.login-top p{color:#c4d3de;margin:0;font-size:.9rem;line-height:1.6}.login-body{padding:32px}.login-body label{display:block;font-weight:650;font-size:.88rem;margin-bottom:8px}.login-body input:not([type=hidden]){width:100%;border:1px solid #d5dfe5;border-radius:10px;padding:12px;font-size:1rem}.login-body input:focus{outline:2px solid #e3a857;outline-offset:2px}.login-field{margin-bottom:20px}.login-error{background:#fff1ef;color:#a52d25;border-radius:8px;padding:12px;font-size:.88rem;margin-bottom:20px}.login-error ul{padding-left:20px;margin:0}.login-submit{width:100%;margin-top:4px}.login-note{color:#6b7b86;font-size:.8rem;margin:20px 0 0;line-height:1.6}.login-back{display:inline-block;margin-top:18px;font-size:.85rem;color:#35566c}.login-body button:focus-visible,.login-back:focus-visible{outline:3px solid #e3a857;outline-offset:3px}
+</style>
+{% endblock %}
+{% block content %}
+<main class="login-page">
+  <section class="login-card" aria-labelledby="login-heading">
+    <div class="login-top"><span class="eyebrow">Surbhi Aluminium · Staff ERP</span><h1 id="login-heading">Welcome back.</h1><p>Sign in to access your dashboard, enquiries and business tools.</p></div>
+    <div class="login-body">
+      {% if user.is_authenticated and not user.is_staff %}<div class="login-error" role="alert">Your current account does not have staff access. Please sign in with a staff account.</div>{% endif %}
+      {% if form.non_field_errors %}<div class="login-error" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+      <form method="post">{% csrf_token %}
+        {% for field in form %}<div class="login-field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.errors %}<div class="login-error" role="alert">{{ field.errors }}</div>{% endif %}</div>{% endfor %}
+        <input type="hidden" name="next" value="{{ next }}">
+        <button class="btn btn-gold login-submit" type="submit">Sign in to ERP →</button>
+      </form>
+      <p class="login-note">This area is for authorised staff. Contact your administrator if you need access.</p><a class="login-back" href="{% url 'home' %}">← Back to website</a>
+    </div>
+  </section>
+</main>
+{% endblock %}

@@ -68,7 +68,7 @@ TEMPLATES = [
 ]
 
 sqlite_path = os.getenv('DB_SQLITE_PATH', '').strip()
-if IS_AZURE and sqlite_path:
+if sqlite_path:
     azure_path = PurePosixPath(sqlite_path)
     if (
         not azure_path.is_absolute()

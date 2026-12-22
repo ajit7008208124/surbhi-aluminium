@@ -1,5 +1,5 @@
 import os
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 from django.core.exceptions import ImproperlyConfigured
 
@@ -67,7 +67,21 @@ TEMPLATES = [
     },
 ]
 
-if os.getenv('DB_HOST'):
+sqlite_path = os.getenv('DB_SQLITE_PATH', '').strip()
+if IS_AZURE and sqlite_path:
+    azure_path = PurePosixPath(sqlite_path)
+    if (
+        not azure_path.is_absolute()
+        or '..' in azure_path.parts
+        or not azure_path.is_relative_to('/home')
+        or azure_path.is_relative_to('/home/site/wwwroot')
+        or azure_path == PurePosixPath('/home')
+    ):
+        raise ImproperlyConfigured(
+            'DB_SQLITE_PATH must be an absolute path under /home, outside /home/site/wwwroot.'
+        )
+    DATABASES = {'default': {'ENGINE': 'django.db.backends.sqlite3', 'NAME': sqlite_path}}
+elif os.getenv('DB_HOST'):
     required_db_settings = ('DB_NAME', 'DB_USER', 'DB_PASSWORD')
     missing = [key for key in required_db_settings if not os.getenv(key)]
     if missing:
@@ -86,8 +100,7 @@ if os.getenv('DB_HOST'):
     }
 elif IS_AZURE:
     raise ImproperlyConfigured(
-        'DB_HOST and PostgreSQL credentials must be configured on Azure; '
-        'local SQLite is not persistent.'
+        'Set DB_SQLITE_PATH to a persistent path under /home, or configure DB_HOST for PostgreSQL.'
     )
 else:
     DATABASES = {'default': {'ENGINE': 'django.db.backends.sqlite3', 'NAME': BASE_DIR / 'db.sqlite3'}}
